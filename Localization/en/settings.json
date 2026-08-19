@@ -1,0 +1,19 @@
+{
+  "title": "Settings",
+  "language": "Language",
+  "theme": "Appearance",
+  "theme_system": "Follow Windows",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "auto_recognize": "Recognise automatically",
+  "auto_recognize_description": "Read the position as soon as a picture is opened, pasted, dropped or stepped to.",
+  "auto_copy": "Copy the FEN automatically",
+  "auto_copy_description": "Put the FEN on the clipboard after every recognition and after every correction.",
+  "reset_move_data": "Treat pictures as diagrams",
+  "reset_move_data_description": "Clear castling rights, en passant and the move counters after recognition.",
+  "recognition": "Recognition",
+  "behaviour": "Behaviour",
+  "storage": "Files",
+  "model_description": "The neural network file used to read diagrams.",
+  "results_description": "Every saved position is appended to this file as one line."
+}

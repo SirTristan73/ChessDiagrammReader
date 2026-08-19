@@ -1,0 +1,13 @@
+{
+  "image_filter": "Зображення шахових діаграм",
+  "model_filter": "Модель TorchScript",
+  "text_filter": "Текстовий файл",
+  "choose_model_title": "Виберіть модель розпізнавання",
+  "choose_results_title": "Виберіть, куди зберігати позиції",
+  "open_image_title": "Відкрити шахову діаграму",
+  "error_close": "Закрити",
+  "confirm_clear_title": "Очистити дошку?",
+  "confirm_clear_message": "З дошки буде знято всі фігури. Зображення залишиться відкритим.",
+  "confirm_clear_accept": "Очистити",
+  "confirm_clear_cancel": "Залишити позицію"
+}

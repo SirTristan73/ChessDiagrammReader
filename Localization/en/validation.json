@@ -1,0 +1,19 @@
+{
+  "no_white_king": "White has no king.",
+  "no_black_king": "Black has no king.",
+  "too_many_white_kings": "White has {0} kings.",
+  "too_many_black_kings": "Black has {0} kings.",
+  "too_many_white_pawns": "White has {0} pawns.",
+  "too_many_black_pawns": "Black has {0} pawns.",
+  "too_many_white_pieces": "White has {0} pieces.",
+  "too_many_black_pieces": "Black has {0} pieces.",
+  "pawn_on_back_rank": "A pawn stands on the first or the eighth rank.",
+  "kings_adjacent": "The two kings stand next to each other.",
+  "fen_empty": "The FEN is empty.",
+  "fen_rank_count": "A FEN needs eight ranks separated by slashes.",
+  "fen_bad_symbol": "The FEN contains a character that is not a piece.",
+  "fen_rank_length": "One of the ranks does not add up to eight squares.",
+  "fen_bad_side": "The side to move must be w or b.",
+  "fen_bad_castling": "The castling field is not valid.",
+  "fen_bad_en_passant": "The en passant field is not a square."
+}

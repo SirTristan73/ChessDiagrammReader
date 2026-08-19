@@ -1,0 +1,13 @@
+{
+  "image_filter": "Chess diagram pictures",
+  "model_filter": "TorchScript model",
+  "text_filter": "Text file",
+  "choose_model_title": "Choose the recognition model",
+  "choose_results_title": "Choose where positions are saved",
+  "open_image_title": "Open a chess diagram",
+  "error_close": "Close",
+  "confirm_clear_title": "Clear the board?",
+  "confirm_clear_message": "Every piece will be removed from the board. The picture stays open.",
+  "confirm_clear_accept": "Clear",
+  "confirm_clear_cancel": "Keep the position"
+}

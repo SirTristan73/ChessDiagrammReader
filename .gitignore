@@ -1,0 +1,64 @@
+fenify-main/
+# =========================
+# Build & Output Directories
+# =========================
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+ARM/
+ARM64/
+build/
+[Bb]uild/
+
+# AppX / WinUI / WPF Artifacts
+AppX/
+BundleArtifacts/
+PackageSupportObjects/
+_pkg/
+
+# =========================
+# Visual Studio & IDEs
+# =========================
+.vs/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.userprefs
+.idea/
+.vscode/
+
+# =========================
+# Packages & Dependencies
+# =========================
+*.nupkg
+**/packages/*
+!**/packages/build/
+
+# =========================
+# Large ML Models & Binaries (PyTorch / LibTorch / ONNX)
+# =========================
+*.pt
+*.pth
+*.onnx
+*.bin
+*.dll
+*.exe
+*.pdb
+*.so
+*.dylib
+
+# Исключения: если какие-то специфичные DLL в коде действительно нужны не из bin/
+# !lib/important.dll
+
+# =========================
+# OS Generated
+# =========================
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store

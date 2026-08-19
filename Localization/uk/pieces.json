@@ -1,0 +1,15 @@
+{
+  "white_king": "Білий король",
+  "white_queen": "Білий ферзь",
+  "white_rook": "Біла тура",
+  "white_bishop": "Білий слон",
+  "white_knight": "Білий кінь",
+  "white_pawn": "Білий пішак",
+  "black_king": "Чорний король",
+  "black_queen": "Чорний ферзь",
+  "black_rook": "Чорна тура",
+  "black_bishop": "Чорний слон",
+  "black_knight": "Чорний кінь",
+  "black_pawn": "Чорний пішак",
+  "empty": "Порожньо"
+}

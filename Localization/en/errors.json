@@ -1,0 +1,21 @@
+{
+  "title": "Something went wrong",
+  "no_image": "Open or paste a picture first.",
+  "no_fen": "There is no position to save yet.",
+  "empty_board": "The board is empty, so there is nothing to save.",
+  "clipboard_empty": "The clipboard does not hold a picture. Copy a diagram and try again.",
+  "clipboard_failed": "The clipboard could not be read: {0}",
+  "clipboard_write_failed": "The clipboard is busy, so the FEN could not be copied.",
+  "image_open_failed": "This picture could not be opened: {0}",
+  "image_decode_failed": "This picture could not be decoded.",
+  "model_not_found": "No recognition model was found. Choose the model file in Settings.",
+  "model_load_failed": "The recognition model could not be loaded.",
+  "model_not_loaded": "The recognition model is not loaded yet.",
+  "model_input_size": "The picture does not match the size the model expects.",
+  "model_output_shape": "The model returned an unexpected result.",
+  "recognition_failed": "The position could not be read from this picture.",
+  "save_failed": "The position could not be saved: {0}",
+  "results_open_failed": "The results file could not be opened: {0}",
+  "translations_missing": "No translation files were found in {0}. The interface falls back to plain keys.",
+  "details": "Details"
+}

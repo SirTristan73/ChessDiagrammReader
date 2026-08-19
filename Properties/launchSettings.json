@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "ChessReader (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "ChessReader (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

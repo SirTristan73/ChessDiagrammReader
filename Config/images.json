@@ -1,0 +1,12 @@
+{
+  "supportedExtensions": [
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".bmp",
+    ".gif",
+    ".tif",
+    ".tiff",
+    ".webp"
+  ]
+}

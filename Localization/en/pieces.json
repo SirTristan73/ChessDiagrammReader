@@ -1,0 +1,15 @@
+{
+  "white_king": "White king",
+  "white_queen": "White queen",
+  "white_rook": "White rook",
+  "white_bishop": "White bishop",
+  "white_knight": "White knight",
+  "white_pawn": "White pawn",
+  "black_king": "Black king",
+  "black_queen": "Black queen",
+  "black_rook": "Black rook",
+  "black_bishop": "Black bishop",
+  "black_knight": "Black knight",
+  "black_pawn": "Black pawn",
+  "empty": "Empty"
+}
