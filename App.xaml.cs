@@ -1,4 +1,5 @@
 using ChessReader.Services;
+using ChessReader.Services.Appearance;
 using ChessReader.Services.Imaging;
 using ChessReader.Services.Localization;
 using ChessReader.Services.Recognition;
@@ -25,6 +26,9 @@ public partial class App : Application
     /// <summary>Picture formats the app is willing to open.</summary>
     public ImageFormatOptions ImageFormats { get; private set; } = new();
 
+    /// <summary>Board colour schemes offered in the settings.</summary>
+    public BoardThemeCatalog BoardThemes { get; private set; } = null!;
+
     /// <summary>The recognizer, created once and reused for the whole session.</summary>
     public IBoardRecognizer Recognizer { get; private set; } = null!;
 
@@ -41,14 +45,15 @@ public partial class App : Application
         localization.Load(AppPaths.LocalizationFolder);
         localization.SetLanguage(localization.ResolveStartupLanguage(Settings.LanguageCode));
 
-        ImageFormats = ImageFormatOptions.Load(System.IO.Path.Combine(AppPaths.ConfigFolder, "images.json"));
+        ImageFormats = ImageFormatOptions.Load(AppPaths.ImagesConfigPath);
+        BoardThemes = BoardThemeCatalog.Load(AppPaths.BoardThemesConfigPath);
 
         RecognitionOptions recognitionOptions = RecognitionOptions.Load(AppPaths.RecognitionConfigPath);
         Recognizer = new FenifyBoardRecognizer(recognitionOptions, AppPaths.ApplicationFolder);
 
         Results = new ResultsStore(Settings.EffectiveResultsFilePath);
 
-        _window = new MainWindow(Settings, ImageFormats, Recognizer, Results);
+        _window = new MainWindow(Settings, ImageFormats, BoardThemes, Recognizer, Results);
         _window.Activate();
     }
 }

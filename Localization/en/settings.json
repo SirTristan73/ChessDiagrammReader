@@ -2,6 +2,7 @@
   "title": "Settings",
   "language": "Language",
   "theme": "Appearance",
+  "board_theme": "Board colours",
   "theme_system": "Follow Windows",
   "theme_light": "Light",
   "theme_dark": "Dark",

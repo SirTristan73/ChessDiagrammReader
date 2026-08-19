@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using ChessReader.Controls;
 using ChessReader.Services;
+using ChessReader.Services.Appearance;
 using ChessReader.Services.Imaging;
 using ChessReader.Services.Localization;
 using ChessReader.Services.Recognition;
@@ -31,13 +32,14 @@ public sealed partial class MainWindow : Window, IAppShell
     public MainWindow(
         AppSettings settings,
         ImageFormatOptions imageFormats,
+        BoardThemeCatalog boardThemes,
         IBoardRecognizer recognizer,
         ResultsStore results)
     {
         _settings = settings;
         _imageFormats = imageFormats;
 
-        ViewModel = new MainViewModel(settings, imageFormats, recognizer, results, this);
+        ViewModel = new MainViewModel(settings, imageFormats, boardThemes, recognizer, results, this);
 
         InitializeComponent();
 

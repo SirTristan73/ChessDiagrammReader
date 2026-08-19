@@ -29,6 +29,10 @@ public static class AppPaths
 
     public static string RecognitionConfigPath => Path.Combine(ConfigFolder, "recognition.json");
 
+    public static string ImagesConfigPath => Path.Combine(ConfigFolder, "images.json");
+
+    public static string BoardThemesConfigPath => Path.Combine(ConfigFolder, "board-themes.json");
+
     /// <summary>Creates the writable folder if it is not there yet.</summary>
     public static void EnsureUserDataFolder() => Directory.CreateDirectory(UserDataFolder);
 }

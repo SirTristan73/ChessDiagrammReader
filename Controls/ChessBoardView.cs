@@ -1,13 +1,15 @@
 using System;
+using System.Collections.Generic;
 using ChessReader.Chess;
+using ChessReader.Services.Appearance;
 using ChessReader.Services.Localization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
-using Windows.Foundation;
 
 namespace ChessReader.Controls;
 
@@ -27,22 +29,25 @@ public sealed class SquareEditedEventArgs : EventArgs
 }
 
 /// <summary>
-/// An editable chessboard drawn from vector text glyphs, with square coordinates, a
-/// flip-the-view switch and optional markers on the squares the model was unsure about.
-/// Clicking a square opens a piece picker; right clicking empties it.
+/// An editable chessboard. Pieces are vector artwork scaled into each square, so they sit
+/// exactly in the middle of the square at any board size. Clicking a square opens a piece
+/// picker; right clicking empties it.
 /// </summary>
 public sealed class ChessBoardView : UserControl
 {
     private const double DesignSize = 408;
     private const double SquareSize = DesignSize / 8;
-    private const string GlyphFontFamily = "Segoe UI Symbol, Segoe UI Emoji, Arial Unicode MS";
+
+    // Share of the square left empty around a piece.
+    private const double PieceInset = 0.11;
 
     private readonly Border[] _squareBorders = new Border[ChessPosition.SquareCount];
-    private readonly TextBlock[] _pieceFills = new TextBlock[ChessPosition.SquareCount];
-    private readonly TextBlock[] _pieceOutlines = new TextBlock[ChessPosition.SquareCount];
+    private readonly ContentPresenter[] _pieceHosts = new ContentPresenter[ChessPosition.SquareCount];
     private readonly TextBlock[] _fileLabels = new TextBlock[ChessPosition.SquareCount];
     private readonly TextBlock[] _rankLabels = new TextBlock[ChessPosition.SquareCount];
+    private readonly Rectangle[] _hoverOverlays = new Rectangle[ChessPosition.SquareCount];
 
+    private Border? _frame;
     private ChessPosition? _attachedPosition;
 
     public static readonly DependencyProperty PositionProperty = DependencyProperty.Register(
@@ -56,6 +61,12 @@ public sealed class ChessBoardView : UserControl
         typeof(bool),
         typeof(ChessBoardView),
         new PropertyMetadata(false, OnVisualPropertyChanged));
+
+    public static readonly DependencyProperty ThemeProperty = DependencyProperty.Register(
+        nameof(Theme),
+        typeof(BoardTheme),
+        typeof(ChessBoardView),
+        new PropertyMetadata(null, OnVisualPropertyChanged));
 
     /// <summary>Raised after the user placed or removed a piece.</summary>
     public event EventHandler<SquareEditedEventArgs>? SquareEdited;
@@ -81,10 +92,23 @@ public sealed class ChessBoardView : UserControl
         set => SetValue(IsFlippedProperty, value);
     }
 
-    /// <summary>Redraws every square from the current position.</summary>
+    /// <summary>Colour scheme for squares, coordinates and pieces.</summary>
+    public BoardTheme? Theme
+    {
+        get => (BoardTheme?)GetValue(ThemeProperty);
+        set => SetValue(ThemeProperty, value);
+    }
+
+    /// <summary>Redraws every square from the current position and theme.</summary>
     public void Refresh()
     {
         ChessPosition? position = Position;
+        BoardTheme theme = Theme ?? new BoardTheme();
+
+        if (_frame is not null)
+        {
+            _frame.BorderBrush = theme.FrameBrush;
+        }
 
         for (int row = 0; row < 8; row++)
         {
@@ -94,42 +118,30 @@ public sealed class ChessBoardView : UserControl
                 int square = DisplayToSquare(row, column);
 
                 bool isLight = (ChessPosition.FileOf(square) + ChessPosition.RankOf(square)) % 2 == 1;
-                _squareBorders[cell].Background = Brush(isLight ? "BoardLightSquareBrush" : "BoardDarkSquareBrush");
+                _squareBorders[cell].Background = isLight ? theme.LightSquareBrush : theme.DarkSquareBrush;
 
                 Piece? piece = position?[square];
-                if (piece is { } value)
-                {
-                    bool isWhite = value.Color == PieceColor.White;
-                    _pieceFills[cell].Text = value.SolidGlyph.ToString();
-                    _pieceFills[cell].Foreground = Brush(isWhite ? "PieceWhiteFillBrush" : "PieceBlackFillBrush");
-                    _pieceOutlines[cell].Text = value.OutlineGlyph.ToString();
-                    _pieceOutlines[cell].Foreground = Brush(isWhite ? "PieceWhiteEdgeBrush" : "PieceBlackEdgeBrush");
-                    _pieceFills[cell].Visibility = Visibility.Visible;
-                    _pieceOutlines[cell].Visibility = Visibility.Visible;
-                }
-                else
-                {
-                    _pieceFills[cell].Visibility = Visibility.Collapsed;
-                    _pieceOutlines[cell].Visibility = Visibility.Collapsed;
-                }
+                _pieceHosts[cell].Content = piece is { } value
+                    ? BuildPieceVisual(value, theme, SquareSize * (1 - (2 * PieceInset)))
+                    : null;
 
                 bool showFile = row == 7;
                 bool showRank = column == 0;
                 _fileLabels[cell].Visibility = showFile ? Visibility.Visible : Visibility.Collapsed;
                 _rankLabels[cell].Visibility = showRank ? Visibility.Visible : Visibility.Collapsed;
 
+                Brush coordinateBrush = isLight ? theme.CoordinateOnLightBrush : theme.CoordinateOnDarkBrush;
+
                 if (showFile)
                 {
                     _fileLabels[cell].Text = ((char)('a' + ChessPosition.FileOf(square))).ToString();
-                    _fileLabels[cell].Foreground =
-                        Brush(isLight ? "BoardCoordinateOnLightBrush" : "BoardCoordinateOnDarkBrush");
+                    _fileLabels[cell].Foreground = coordinateBrush;
                 }
 
                 if (showRank)
                 {
                     _rankLabels[cell].Text = ((char)('1' + ChessPosition.RankOf(square))).ToString();
-                    _rankLabels[cell].Foreground =
-                        Brush(isLight ? "BoardCoordinateOnLightBrush" : "BoardCoordinateOnDarkBrush");
+                    _rankLabels[cell].Foreground = coordinateBrush;
                 }
 
                 Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(
@@ -138,6 +150,58 @@ public sealed class ChessBoardView : UserControl
             }
         }
     }
+
+    /// <summary>
+    /// Builds the artwork for one piece at the requested size. Also used by the piece
+    /// picker so the buttons show exactly what will land on the board.
+    /// </summary>
+    public static FrameworkElement BuildPieceVisual(Piece piece, BoardTheme theme, double size)
+    {
+        bool isWhite = piece.Color == PieceColor.White;
+        Brush fill = isWhite ? theme.WhitePieceFillBrush : theme.BlackPieceFillBrush;
+        Brush edge = isWhite ? theme.WhitePieceEdgeBrush : theme.BlackPieceEdgeBrush;
+
+        var canvas = new Canvas
+        {
+            Width = PieceGeometry.DesignSize,
+            Height = PieceGeometry.DesignSize
+        };
+
+        foreach (PiecePath outline in PieceGeometry.For(piece.Type))
+        {
+            // Mitred joins keep the sharp features - the knight ears, the rook
+            // battlements, the queen crown - from being rounded away by the outline.
+            var path = new Path
+            {
+                Data = ParseGeometry(outline.Data),
+                StrokeLineJoin = PenLineJoin.Miter
+            };
+
+            if (outline.Role == PiecePathRole.Body)
+            {
+                path.Fill = fill;
+                path.Stroke = edge;
+                path.StrokeThickness = 3.4;
+            }
+            else
+            {
+                path.Fill = edge;
+            }
+
+            canvas.Children.Add(path);
+        }
+
+        return new Viewbox
+        {
+            Width = size,
+            Height = size,
+            Stretch = Stretch.Uniform,
+            Child = canvas
+        };
+    }
+
+    private static Geometry ParseGeometry(string data) =>
+        (Geometry)XamlBindingHelper.ConvertValue(typeof(Geometry), data);
 
     private static void OnPositionChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
@@ -202,9 +266,6 @@ public sealed class ChessBoardView : UserControl
         return $"pieces.{color}_{type}";
     }
 
-    private static Brush Brush(string resourceKey) =>
-        Application.Current.Resources[resourceKey] as Brush ?? new SolidColorBrush(Microsoft.UI.Colors.Transparent);
-
     private FrameworkElement BuildLayout()
     {
         var board = new Grid
@@ -232,12 +293,10 @@ public sealed class ChessBoardView : UserControl
             }
         }
 
-        var frame = new Border
+        _frame = new Border
         {
             CornerRadius = new CornerRadius(10),
             BorderThickness = new Thickness(1),
-            BorderBrush = Brush("BoardFrameBrush"),
-            Padding = new Thickness(0),
             Child = board
         };
 
@@ -245,7 +304,7 @@ public sealed class ChessBoardView : UserControl
         {
             Stretch = Stretch.Uniform,
             StretchDirection = StretchDirection.DownOnly,
-            Child = frame
+            Child = _frame
         };
     }
 
@@ -253,26 +312,11 @@ public sealed class ChessBoardView : UserControl
     {
         var layers = new Grid();
 
-        var fill = new TextBlock
+        var pieceHost = new ContentPresenter
         {
-            FontFamily = new FontFamily(GlyphFontFamily),
-            FontSize = SquareSize * 0.82,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            IsHitTestVisible = false,
-            LineHeight = SquareSize,
-            TextLineBounds = TextLineBounds.Tight
-        };
-
-        var outline = new TextBlock
-        {
-            FontFamily = new FontFamily(GlyphFontFamily),
-            FontSize = SquareSize * 0.82,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            IsHitTestVisible = false,
-            LineHeight = SquareSize,
-            TextLineBounds = TextLineBounds.Tight
+            IsHitTestVisible = false
         };
 
         var fileLabel = new TextBlock
@@ -297,13 +341,12 @@ public sealed class ChessBoardView : UserControl
 
         var hover = new Rectangle
         {
-            Fill = Brush("BoardHoverBrush"),
+            Fill = new SolidColorBrush(Microsoft.UI.Colors.White) { Opacity = 0.22 },
             Opacity = 0,
             IsHitTestVisible = false
         };
 
-        layers.Children.Add(fill);
-        layers.Children.Add(outline);
+        layers.Children.Add(pieceHost);
         layers.Children.Add(fileLabel);
         layers.Children.Add(rankLabel);
         layers.Children.Add(hover);
@@ -311,7 +354,6 @@ public sealed class ChessBoardView : UserControl
         var border = new Border
         {
             Child = layers,
-            Background = Brush("BoardLightSquareBrush"),
             Tag = cell
         };
 
@@ -320,10 +362,10 @@ public sealed class ChessBoardView : UserControl
         border.PointerPressed += OnSquarePressed;
 
         _squareBorders[cell] = border;
-        _pieceFills[cell] = fill;
-        _pieceOutlines[cell] = outline;
+        _pieceHosts[cell] = pieceHost;
         _fileLabels[cell] = fileLabel;
         _rankLabels[cell] = rankLabel;
+        _hoverOverlays[cell] = hover;
 
         return border;
     }
@@ -369,7 +411,7 @@ public sealed class ChessBoardView : UserControl
     {
         LocalizationService localization = LocalizationService.Instance;
 
-        var layout = new StackPanel { Spacing = 8, MinWidth = 260 };
+        var layout = new StackPanel { Spacing = 8, MinWidth = 268 };
 
         layout.Children.Add(new TextBlock
         {
@@ -377,10 +419,7 @@ public sealed class ChessBoardView : UserControl
             Style = Application.Current.Resources["BodyStrongTextBlockStyle"] as Style
         });
 
-        var flyout = new Flyout
-        {
-            Placement = FlyoutPlacementMode.Bottom
-        };
+        var flyout = new Flyout { Placement = FlyoutPlacementMode.Bottom };
 
         layout.Children.Add(BuildPieceRow(PieceColor.White, square, flyout));
         layout.Children.Add(BuildPieceRow(PieceColor.Black, square, flyout));
@@ -411,7 +450,13 @@ public sealed class ChessBoardView : UserControl
             Spacing = 4
         };
 
-        PieceType[] order =
+        BoardTheme theme = Theme ?? new BoardTheme();
+
+        // The picker button shows the piece on its own square colour, so a white piece
+        // stays visible whatever the flyout background happens to be.
+        Brush background = color == PieceColor.White ? theme.DarkSquareBrush : theme.LightSquareBrush;
+
+        IReadOnlyList<PieceType> order = new[]
         {
             PieceType.King, PieceType.Queen, PieceType.Rook,
             PieceType.Bishop, PieceType.Knight, PieceType.Pawn
@@ -422,16 +467,17 @@ public sealed class ChessBoardView : UserControl
             var piece = new Piece(type, color);
             var button = new Button
             {
-                Width = 40,
-                Height = 44,
+                Width = 42,
+                Height = 42,
                 Padding = new Thickness(0),
-                Content = BuildGlyph(piece, 26)
+                CornerRadius = new CornerRadius(4),
+                Background = background,
+                Content = BuildPieceVisual(piece, theme, 34)
             };
 
-            ToolTipService.SetToolTip(button, LocalizationService.Instance.Get(PieceKey(piece)));
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(
-                button,
-                LocalizationService.Instance.Get(PieceKey(piece)));
+            string name = LocalizationService.Instance.Get(PieceKey(piece));
+            ToolTipService.SetToolTip(button, name);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, name);
 
             button.Click += (_, _) =>
             {
@@ -443,33 +489,5 @@ public sealed class ChessBoardView : UserControl
         }
 
         return row;
-    }
-
-    private static Grid BuildGlyph(Piece piece, double fontSize)
-    {
-        bool isWhite = piece.Color == PieceColor.White;
-        var host = new Grid();
-
-        host.Children.Add(new TextBlock
-        {
-            Text = piece.SolidGlyph.ToString(),
-            FontFamily = new FontFamily(GlyphFontFamily),
-            FontSize = fontSize,
-            Foreground = Brush(isWhite ? "PieceWhiteFillBrush" : "PieceBlackFillBrush"),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center
-        });
-
-        host.Children.Add(new TextBlock
-        {
-            Text = piece.OutlineGlyph.ToString(),
-            FontFamily = new FontFamily(GlyphFontFamily),
-            FontSize = fontSize,
-            Foreground = Brush(isWhite ? "PieceWhiteEdgeBrush" : "PieceBlackEdgeBrush"),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center
-        });
-
-        return host;
     }
 }

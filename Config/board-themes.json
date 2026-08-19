@@ -1,0 +1,63 @@
+{
+  "defaultTheme": "green",
+  "themes": [
+    {
+      "id": "green",
+      "name": "Green",
+      "lightSquare": "#EEEED2",
+      "darkSquare": "#769656",
+      "coordinateOnLight": "#5D7943",
+      "coordinateOnDark": "#EEEED2",
+      "frame": "#3F5233"
+    },
+    {
+      "id": "wood",
+      "name": "Wood",
+      "lightSquare": "#F0D9B5",
+      "darkSquare": "#B58863",
+      "coordinateOnLight": "#9A7248",
+      "coordinateOnDark": "#F0D9B5",
+      "frame": "#7A5636"
+    },
+    {
+      "id": "blue",
+      "name": "Blue",
+      "lightSquare": "#DEE3E6",
+      "darkSquare": "#788A94",
+      "coordinateOnLight": "#66757F",
+      "coordinateOnDark": "#DEE3E6",
+      "frame": "#4C5A63"
+    },
+    {
+      "id": "slate",
+      "name": "Slate",
+      "lightSquare": "#D6D6D6",
+      "darkSquare": "#8A8A8A",
+      "coordinateOnLight": "#6E6E6E",
+      "coordinateOnDark": "#EFEFEF",
+      "frame": "#5A5A5A"
+    },
+    {
+      "id": "ink",
+      "name": "Ink",
+      "lightSquare": "#FFFFFF",
+      "darkSquare": "#4A4A4A",
+      "coordinateOnLight": "#4A4A4A",
+      "coordinateOnDark": "#FFFFFF",
+      "frame": "#1A1A1A",
+      "whitePieceFill": "#FFFFFF",
+      "whitePieceEdge": "#000000",
+      "blackPieceFill": "#000000",
+      "blackPieceEdge": "#FFFFFF"
+    },
+    {
+      "id": "amber",
+      "name": "Amber",
+      "lightSquare": "#F7E2B6",
+      "darkSquare": "#C08A4E",
+      "coordinateOnLight": "#A97434",
+      "coordinateOnDark": "#F7E2B6",
+      "frame": "#8A5F33"
+    }
+  ]
+}

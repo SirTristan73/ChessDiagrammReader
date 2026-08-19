@@ -46,6 +46,9 @@ public sealed class AppSettings
     /// <summary>Keep the board drawn from the black side.</summary>
     public bool BoardFlipped { get; set; }
 
+    /// <summary>Id of the board colour scheme from <c>Config/board-themes.json</c>.</summary>
+    public string BoardThemeId { get; set; } = string.Empty;
+
     /// <summary>Explicit model file chosen by the user; empty means search the configured folders.</summary>
     public string ModelPath { get; set; } = string.Empty;
 

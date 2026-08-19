@@ -3,23 +3,6 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!--
-        The board keeps its own palette in both light and dark mode. A chessboard that
-        changes colour with the system theme is harder to read, and the printed diagrams
-        the app works with are always dark pieces on a light board.
-    -->
-    <SolidColorBrush x:Key="BoardLightSquareBrush" Color="#EEEED2" />
-    <SolidColorBrush x:Key="BoardDarkSquareBrush" Color="#769656" />
-    <SolidColorBrush x:Key="BoardCoordinateOnLightBrush" Color="#5D7943" />
-    <SolidColorBrush x:Key="BoardCoordinateOnDarkBrush" Color="#EEEED2" />
-    <SolidColorBrush x:Key="BoardFrameBrush" Color="#3F5233" />
-    <SolidColorBrush x:Key="BoardHoverBrush" Color="#33FFFFFF" />
-
-    <SolidColorBrush x:Key="PieceWhiteFillBrush" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="PieceWhiteEdgeBrush" Color="#14140F" />
-    <SolidColorBrush x:Key="PieceBlackFillBrush" Color="#14140F" />
-    <SolidColorBrush x:Key="PieceBlackEdgeBrush" Color="#F4F4EC" />
-
     <x:Double x:Key="CardCornerRadiusValue">10</x:Double>
     <CornerRadius x:Key="CardCornerRadius">10</CornerRadius>
     <FontFamily x:Key="MonospaceFontFamily">Cascadia Mono, Consolas, Courier New</FontFamily>

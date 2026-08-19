@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using ChessReader.Chess;
 using ChessReader.Services;
+using ChessReader.Services.Appearance;
 using ChessReader.Services.Imaging;
 using ChessReader.Services.Localization;
 using ChessReader.Services.Recognition;
@@ -26,6 +27,7 @@ public sealed class MainViewModel : ObservableBase
     private readonly LocalizationService _localization = LocalizationService.Instance;
     private readonly AppSettings _settings;
     private readonly ImageFormatOptions _imageFormats;
+    private readonly BoardThemeCatalog _boardThemes;
     private readonly IBoardRecognizer _recognizer;
     private readonly ResultsStore _results;
     private readonly IAppShell _shell;
@@ -56,17 +58,20 @@ public sealed class MainViewModel : ObservableBase
     private string _lastSavedSource = string.Empty;
     private bool _isWhiteToMove = true;
     private LanguageInfo? _selectedLanguage;
+    private BoardTheme _selectedBoardTheme = null!;
     private ImageSize? _imageSize;
 
     public MainViewModel(
         AppSettings settings,
         ImageFormatOptions imageFormats,
+        BoardThemeCatalog boardThemes,
         IBoardRecognizer recognizer,
         ResultsStore results,
         IAppShell shell)
     {
         _settings = settings;
         _imageFormats = imageFormats;
+        _boardThemes = boardThemes;
         _recognizer = recognizer;
         _results = results;
         _shell = shell;
@@ -75,6 +80,8 @@ public sealed class MainViewModel : ObservableBase
         Position.Changed += OnPositionChanged;
 
         Languages = new ObservableCollection<LanguageInfo>(_localization.AvailableLanguages);
+        BoardThemes = new ObservableCollection<BoardTheme>(_boardThemes.Themes);
+        _selectedBoardTheme = _boardThemes.Resolve(settings.BoardThemeId);
         _selectedLanguage = _localization.CurrentLanguage;
         _localization.LanguageChanged += (_, _) => RefreshLocalizedText();
 
@@ -90,6 +97,24 @@ public sealed class MainViewModel : ObservableBase
     public ChessPosition Position { get; }
 
     public ObservableCollection<LanguageInfo> Languages { get; }
+
+    public ObservableCollection<BoardTheme> BoardThemes { get; }
+
+    /// <summary>Colour scheme the board is drawn with.</summary>
+    public BoardTheme SelectedBoardTheme
+    {
+        get => _selectedBoardTheme;
+        set
+        {
+            if (value is null || !SetProperty(ref _selectedBoardTheme, value))
+            {
+                return;
+            }
+
+            _settings.BoardThemeId = value.Id;
+            _settings.Save();
+        }
+    }
 
     public BitmapImage? PreviewImage
     {
@@ -1029,6 +1054,7 @@ public sealed class MainViewModel : ObservableBase
 
     private void RefreshLocalizedText()
     {
+        _boardThemes.RefreshDisplayNames();
         RenderStatus();
         UpdateSourceDetails();
         UpdateValidation();

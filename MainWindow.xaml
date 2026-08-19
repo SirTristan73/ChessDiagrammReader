@@ -131,6 +131,15 @@
                                         </StackPanel>
 
                                         <StackPanel Spacing="6">
+                                            <TextBlock loc:Loc.Text="settings.board_theme"
+                                                       Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                            <ComboBox HorizontalAlignment="Stretch"
+                                                      DisplayMemberPath="DisplayName"
+                                                      ItemsSource="{x:Bind ViewModel.BoardThemes}"
+                                                      SelectedItem="{x:Bind ViewModel.SelectedBoardTheme, Mode=TwoWay}" />
+                                        </StackPanel>
+
+                                        <StackPanel Spacing="6">
                                             <TextBlock loc:Loc.Text="settings.theme"
                                                        Style="{StaticResource BodyStrongTextBlockStyle}" />
                                             <RadioButton GroupName="Theme"
@@ -291,6 +300,7 @@
                             <controls:ChessBoardView
                                 x:Name="Board"
                                 Position="{x:Bind ViewModel.Position}"
+                                Theme="{x:Bind ViewModel.SelectedBoardTheme, Mode=OneWay}"
                                 IsFlipped="{x:Bind ViewModel.IsBoardFlipped, Mode=OneWay}"
                                 SquareEdited="OnSquareEdited" />
 
